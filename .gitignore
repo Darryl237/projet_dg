@@ -1,0 +1,61 @@
+# Python environments
+.venv/
+venv/
+env/
+ENV/
+
+# Python cache/build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+dist/
+*.egg-info/
+
+# Jupyter
+.ipynb_checkpoints/
+*.nbconvert.ipynb
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+
+# IDE/editor local state
+.vscode/
+.idea/
+.claude/
+
+# Logs and runtime files
+logs/
+*.log
+
+# Sensitive or large data files
+data/raw/
+data/interim/
+data/processed/
+!data/sample/
+!data/sample/**
+
+# Generated reports — aggregate metrics only, safe to version
+# reports/*.csv  <-- removed: benchmark and validation summary are not sensitive
+
+# Large model artifacts — tracked via Git LFS, not excluded
+# artifacts/models/*.joblib  <-- removed: handled by LFS (.gitattributes)
+*.pkl
+
+# Generated figures and transient artifacts
+figures/
+
+# Intermediate result CSVs generated during notebook execution
+notebooks/*.csv
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini

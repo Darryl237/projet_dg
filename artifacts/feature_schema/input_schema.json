@@ -1,0 +1,25 @@
+{
+    "target": "gdm_label",
+    "features": [
+        "age_maternel",
+        "parite",
+        "niveau_etude",
+        "zone_residence",
+        "imc",
+        "ta_systolique",
+        "ta_diastolique",
+        "hta_chronique",
+        "sedentarite",
+        "tabagisme",
+        "alcoolisme",
+        "atcd_gdm",
+        "atcd_macrosomie",
+        "atcd_preeclampsie",
+        "atcd_familial_diabete_1er_deg",
+        "sopk",
+        "grossesse_multiple",
+        "sa_premiere_consult"
+    ],
+    "n_features": 18,
+    "description": "Features utilisées pour la prédiction du risque de diabète gestationnel au 1er trimestre sans biologie."
+}
