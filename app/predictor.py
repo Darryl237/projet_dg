@@ -10,6 +10,7 @@ import joblib
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from huggingface_hub import hf_hub_download
 
 from app.preprocessing import FEATURES, InputValidationError, load_feature_schema, prepare_features
 
@@ -25,6 +26,10 @@ MODEL_ALIASES = {
     "xgb": "xgb_isotonic_bundle.joblib",
     "xgboost": "xgb_isotonic_bundle.joblib",
 }
+
+# Hugging Face Hub configuration
+HF_REPO_ID = "Darryl237/projet_dg-models"
+HF_MODELS_SUBFOLDER = "models"
 
 
 class PredictionError(RuntimeError):
@@ -66,13 +71,15 @@ class DGPredictor:
         model_dir: str | Path = "artifacts/models",
         schema_path: str | Path = "artifacts/feature_schema/input_schema.json",
         default_model: str = "logistic_regression",
+        use_hf_hub: bool = True,
     ) -> None:
         """Initialize the predictor.
 
         Args:
-            model_dir: Directory containing `.joblib` model bundles.
+            model_dir: Directory containing `.joblib` model bundles (used if use_hf_hub=False).
             schema_path: Path to `input_schema.json`.
             default_model: Alias or filename used when `predict` has no model.
+            use_hf_hub: If True, load models from Hugging Face Hub. Otherwise load from disk.
 
         Raises:
             PredictionError: If paths cannot be initialized.
@@ -81,6 +88,7 @@ class DGPredictor:
         self.model_dir = Path(model_dir)
         self.schema_path = Path(schema_path)
         self.default_model = default_model
+        self.use_hf_hub = use_hf_hub
         try:
             self.features = load_feature_schema(self.schema_path)
         except InputValidationError:
@@ -125,21 +133,34 @@ class DGPredictor:
             PredictionError: If the file cannot be loaded or is malformed.
         """
 
-        model_path = self.resolve_model_path(model)
-        cache_key = str(model_path.resolve())
+        model_name = str(model or self.default_model)
+        filename = MODEL_ALIASES.get(model_name, model_name)
+        cache_key = f"{HF_REPO_ID}:{filename}" if self.use_hf_hub else str(self.resolve_model_path(model))
+        
         if cache_key in self._cache:
             return self._cache[cache_key]
 
         try:
-            bundle = joblib.load(model_path)
+            if self.use_hf_hub:
+                # Download from Hugging Face Hub
+                model_path = hf_hub_download(
+                    repo_id=HF_REPO_ID,
+                    filename=filename,
+                    subfolder=HF_MODELS_SUBFOLDER,
+                )
+                bundle = joblib.load(model_path)
+            else:
+                # Load from local disk
+                model_path = self.resolve_model_path(model)
+                bundle = joblib.load(model_path)
         except Exception as exc:
-            raise PredictionError(f"Unable to load model bundle: {model_path}") from exc
+            raise PredictionError(f"Unable to load model bundle: {filename}") from exc
 
         if not isinstance(bundle, dict):
-            raise PredictionError(f"Model bundle must be a dictionary: {model_path}")
+            raise PredictionError(f"Model bundle must be a dictionary: {filename}")
 
         if "calibrator" not in bundle and "model_pipeline" not in bundle:
-            raise PredictionError(f"Model bundle has no supported predictor object: {model_path}")
+            raise PredictionError(f"Model bundle has no supported predictor object: {filename}")
 
         self._cache[cache_key] = bundle
         return bundle
